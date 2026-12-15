@@ -1,4 +1,4 @@
-import { normalizeDateString, calculateTimestamp, detectSession } from './tradeModel';
+import { normalizeDateString, calculateTimestamp, detectSession, normalizeResultType } from './tradeModel';
 
 // Cabeceras esperadas en el CSV (case-insensitive, en español o inglés).
 const HEADER_MAP = {
@@ -86,7 +86,7 @@ export function parseTradesCSV(text, existingTrades = []) {
 
     const time = row.time || '12:00';
     const ts = calculateTimestamp(normDate, time);
-    const type = row.type || 'Win';
+    const type = normalizeResultType(row.type);
     let rResult = row.rResult !== undefined ? parseFloat(row.rResult) : NaN;
     if (isNaN(rResult)) {
       rResult = type === 'Win' ? 1 : type === 'Loss' ? -1 : 0;

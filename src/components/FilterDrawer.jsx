@@ -82,8 +82,8 @@ export default function FilterDrawer({ onClose }) {
           <Field label="Resultado">
             <select value={filters.result} onChange={e => set({ result: e.target.value })} className={inputClass}>
               <option value="All">Todos</option>
-              <option value="TP">Take Profit</option>
-              <option value="SL">Stop Loss</option>
+              <option value="Win">Take Profit</option>
+              <option value="Loss">Stop Loss</option>
               <option value="BE">Break Even</option>
             </select>
           </Field>

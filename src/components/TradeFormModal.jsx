@@ -153,8 +153,8 @@ export default function TradeFormModal({ trade, onClose }) {
                 disabled={formData.hasPartial}
                 className={`${inputClass} disabled:opacity-50`}
               >
-                <option value="TP">Take Profit</option>
-                <option value="SL">Stop Loss</option>
+                <option value="Win">Take Profit</option>
+                <option value="Loss">Stop Loss</option>
                 <option value="BE">Break Even</option>
               </select>
             </Field>

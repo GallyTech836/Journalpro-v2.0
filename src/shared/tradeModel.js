@@ -8,6 +8,14 @@ export const SESSION_OPTIONS = ['London', 'New York', 'Asia'];
 export const ACCOUNT_OPTIONS = ['Real', 'Demo', 'Backtesting'];
 export const RESULT_OPTIONS = ['Win', 'Loss', 'BE'];
 
+// Algunos trades se guardaron como 'TP'/'SL' (valores del formulario anterior).
+// El valor canónico es 'Win'/'Loss'/'BE'.
+const RESULT_ALIASES = { TP: 'Win', SL: 'Loss', WIN: 'Win', LOSS: 'Loss', BE: 'BE' };
+export function normalizeResultType(type) {
+  if (!type) return 'Win';
+  return RESULT_ALIASES[String(type).trim().toUpperCase()] || type;
+}
+
 export function normalizeDateString(rawDate) {
   if (!rawDate) return '';
   const clean = String(rawDate).trim();
@@ -99,7 +107,7 @@ export function normalizeTrade(raw) {
     accountType: raw.accountType || raw.account_type || 'Real',
     accountId: raw.accountId || raw.account_id || null,
     side: raw.side || 'Buy',
-    type: raw.type || 'Win',
+    type: normalizeResultType(raw.type),
     setup: raw.setup || 'Otro',
     session: raw.session || detectSession(time),
     entry: raw.entry ?? '',
