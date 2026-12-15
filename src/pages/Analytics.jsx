@@ -109,7 +109,7 @@ export default function Analytics() {
         <div className="h-[280px]">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={equityData}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#232833" vertical={false} opacity={0.6} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#232833" opacity={0.6} />
               <XAxis
                 dataKey="ts" type="number" scale="time"
                 domain={timeAxis.domain} ticks={timeAxis.ticks} tickFormatter={timeAxis.format}
