@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { ChartBar as BarChart3, Layers, Clock, ArrowLeftRight, TrendingUp, ListFilter as Filter } from 'lucide-react';
 import { useApp } from '../context/useApp';
-import { computeAllMetrics, buildEquityCurve, groupPerformance } from '../shared/metrics';
+import { computeAllMetrics, buildEquityCurve, buildTimeAxis, groupPerformance } from '../shared/metrics';
 import { StatCard, RValue, IconButton } from '../components/ui';
 import EmptyState from '../components/EmptyState';
 import FilterDrawer from '../components/FilterDrawer';
@@ -32,12 +32,13 @@ function BreakdownTable({ title, icon: Icon, rows }) {
 }
 
 export default function Analytics() {
-  const { trades, filteredTrades, activeFilterCount, settings } = useApp();
+  const { trades, filteredTrades, activeFilterCount, settings, filters } = useApp();
   const [curveMode, setCurveMode] = useState('r');
   const [showFilters, setShowFilters] = useState(false);
 
   const metrics = useMemo(() => computeAllMetrics(filteredTrades, settings), [filteredTrades, settings]);
   const equityData = useMemo(() => buildEquityCurve(filteredTrades, curveMode === 'pnl' ? 'pnl' : 'r', settings), [filteredTrades, curveMode, settings]);
+  const timeAxis = useMemo(() => buildTimeAxis(equityData, { singleMonth: filters.month !== 'All' }), [equityData, filters.month]);
   const byAsset = useMemo(() => groupPerformance(filteredTrades, t => t.asset, settings), [filteredTrades, settings]);
   const bySetup = useMemo(() => groupPerformance(filteredTrades, t => t.setup, settings), [filteredTrades, settings]);
   const bySession = useMemo(() => groupPerformance(filteredTrades, t => t.session, settings), [filteredTrades, settings]);
@@ -109,7 +110,12 @@ export default function Analytics() {
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={equityData}>
               <CartesianGrid strokeDasharray="3 3" stroke="#232833" vertical={false} opacity={0.6} />
-              <XAxis dataKey="name" hide />
+              <XAxis
+                dataKey="ts" type="number" scale="time"
+                domain={timeAxis.domain} ticks={timeAxis.ticks} tickFormatter={timeAxis.format}
+                interval="equidistantPreserveStart" minTickGap={2}
+                stroke="#4B525E" fontSize={10} axisLine={false} tickLine={false} tickMargin={8}
+              />
               <YAxis
                 stroke="#4B525E" fontSize={10} axisLine={false} tickLine={false} width={40}
                 tickFormatter={(v) => curveMode === 'pnl' ? `$${v}` : `${v}%`}

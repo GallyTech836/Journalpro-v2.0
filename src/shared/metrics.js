@@ -95,8 +95,47 @@ export function buildEquityCurve(trades, mode = 'r', settings = {}) {
   let bal = 0;
   return chron.map((t, i) => {
     bal += mode === 'pnl' ? effectivePnl(t, settings) : (Number(t.rResult) || 0);
-    return { name: i + 1, value: bal, date: t.date };
+    return { name: i + 1, value: bal, date: t.date, ts: t.timestamp || null };
   });
+}
+
+const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+// Eje X de la curva: de enero a diciembre, y sigue en enero del año siguiente
+// cuando hay trades de más de un año. Con `singleMonth` (filtro de mes activo)
+// muestra los días de ese mes, para que la curva no quede comprimida.
+export function buildTimeAxis(curve, { singleMonth = false } = {}) {
+  const valid = curve.map(p => p.ts).filter(ts => ts > 0);
+  const first = valid.length ? new Date(Math.min(...valid)) : new Date();
+  const last = valid.length ? new Date(Math.max(...valid)) : first;
+  const firstYear = first.getFullYear();
+  const lastYear = last.getFullYear();
+
+  if (singleMonth) {
+    const month = first.getMonth();
+    return {
+      domain: [new Date(firstYear, month, 1).getTime(), new Date(firstYear, month + 1, 1).getTime()],
+      ticks: [1, 8, 15, 22, 29]
+        .map(day => new Date(firstYear, month, day))
+        .filter(d => d.getMonth() === month)
+        .map(d => d.getTime()),
+      format: (ts) => `${new Date(ts).getDate()} ${MONTHS[month]}`,
+    };
+  }
+
+  const ticks = [];
+  for (let y = firstYear; y <= lastYear; y++) {
+    for (let m = 0; m < 12; m++) ticks.push(new Date(y, m, 1).getTime());
+  }
+  return {
+    domain: [ticks[0], new Date(lastYear + 1, 0, 1).getTime()],
+    ticks,
+    format: (ts) => {
+      const d = new Date(ts);
+      const label = MONTHS[d.getMonth()];
+      return lastYear > firstYear ? `${label} ${String(d.getFullYear()).slice(2)}` : label;
+    },
+  };
 }
 
 // Agrupa trades por una key arbitraria (activo, setup, sesión, dirección...)
